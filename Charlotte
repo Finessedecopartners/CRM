@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Finesse CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --white: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #888;
+    --border: #e8e4de;
+    --hover: #ebe8e2;
+    --light: #f0ede8;
+    --green-bg: #dcfce7; --green-txt: #166534;
+    --yellow-bg: #fef9c3; --yellow-txt: #854d0e;
+    --red-bg: #fee2e2; --red-txt: #991b1b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 14px; }
+  ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+  /* HEADER */
+  .header { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 58px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { font-family: 'DM Serif Display', serif; font-size: 22px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+  .logo-badge { font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 700; background: var(--ink); color: #fff; padding: 2px 8px; border-radius: 20px; letter-spacing: 1px; }
+
+  /* BUTTONS */
+  .btn { cursor: pointer; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; padding: 8px 16px; transition: all .15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #333; }
+  .btn-ghost { background: transparent; color: var(--muted); }
+  .btn-ghost:hover { background: var(--hover); color: var(--ink); }
+  .btn-danger { background: var(--red-bg); color: var(--red-txt); }
+  .btn-danger:hover { background: #fca5a5; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-filter { background: var(--light); color: #555; }
+  .btn-filter.active { background: var(--ink); color: #fff; }
+
+  /* LAYOUT */
+  .main { max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
+  .panel { background: var(--white); border-radius: 14px; border: 1px solid var(--border); }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+  .stat-card { background: var(--white); border-radius: 12px; border: 1px solid var(--border); padding: 16px 18px; }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 30px; font-weight: 400; }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+  /* SEARCH BAR */
+  .search-bar { padding: 14px 18px; border-bottom: 1px solid var(--light); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .search-input { flex: 1; min-width: 180px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; background: var(--bg); transition: border .15s; }
+  .search-input:focus { border-color: var(--ink); background: var(--white); }
+
+  /* CLIENT LIST */
+  .client-list { padding: 8px 10px; }
+  .client-row { display: flex; align-items: center; padding: 11px 10px; border-radius: 10px; cursor: pointer; transition: background .12s; gap: 12px; }
+  .client-row:hover { background: var(--hover); }
+  .client-flag { font-size: 22px; flex-shrink: 0; }
+  .client-info { flex: 1; min-width: 0; }
+  .client-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .client-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .client-right { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+  .status-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .revenue { font-size: 12px; color: var(--muted); min-width: 65px; text-align: right; }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+
+  /* TAG */
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; margin: 2px; background: #e0f2fe; color: #0369a1; }
+
+  /* DETAIL */
+  .detail-layout { display: grid; grid-template-columns: 1fr 360px; gap: 18px; }
+  .detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--light); }
+  .detail-title { font-family: 'DM Serif Display', serif; font-size: 24px; }
+  .detail-sector { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .field-label { font-size: 10px; font-weight: 700; color: #bbb; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 4px; }
+  .field-value { font-size: 14px; }
+  .notes-box { background: var(--bg); border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.7; color: #444; }
+
+  /* FORM */
+  .form-field { margin-bottom: 14px; }
+  .form-label { font-size: 10px; font-weight: 700; color: #bbb; text-transform: uppercase; letter-spacing: .6px; display: block; margin-bottom: 5px; }
+  .form-input { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border .15s; }
+  .form-input:focus { border-color: var(--ink); }
+  textarea.form-input { resize: vertical; min-height: 80px; }
+
+  /* AI PANEL */
+  .ai-panel { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .ai-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+  .ai-modes { display: flex; gap: 6px; }
+  .ai-mode-btn { flex: 1; padding: 7px 6px; border-radius: 8px; border: 1.5px solid var(--border); font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; background: var(--bg); color: #555; transition: all .15s; text-align: center; }
+  .ai-mode-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .ai-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .ai-textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; resize: vertical; min-height: 72px; transition: border .15s; }
+  .ai-textarea:focus { border-color: var(--ink); }
+  .ai-result { background: var(--bg); border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.75; color: #333; white-space: pre-wrap; border: 1px solid var(--border); max-height: 320px; overflow-y: auto; }
+  .ai-result-footer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* BACK BTN */
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; margin-bottom: 18px; padding: 6px 0; border: none; background: none; font-family: 'DM Sans', sans-serif; }
+  .back-btn:hover { color: var(--ink); }
+
+  /* ADD FORM */
+  .add-form { max-width: 560px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .detail-layout { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .header { padding: 0 14px; }
+    .main { padding: 16px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Finesse <span class="logo-badge">CRM</span></div>
+  <div id="header-actions"></div>
+</div>
+
+<div class="main" id="app"></div>
+
+<script>
+const FLAGS = {FR:'🇫🇷',DE:'🇩🇪',IT:'🇮🇹',NL:'🇳🇱',BE:'🇧🇪',ES:'🇪🇸',UK:'🇬🇧',PL:'🇵🇱',CH:'🇨🇭'};
+const STATUS_STYLE = {
+  'Actief': {bg:'#dcfce7',color:'#166534'},
+  'Prospect': {bg:'#fef9c3',color:'#854d0e'},
+  'Inactief': {bg:'#fee2e2',color:'#991b1b'}
+};
+const TAG_COLORS = ['#e0f2fe','#f0fdf4','#fef3c7','#fce7f3','#ede9fe','#ffedd5'];
+function tagColor(t){let h=0;for(let c of t)h=(h*31+c.charCodeAt(0))%TAG_COLORS.length;return TAG_COLORS[h];}
+
+let clients = [
+  {id:1,company:'Maison du Linge',country:'FR',sector:'Retail',contact:'Sophie Moreau',email:'s.moreau@maisondulinge.fr',phone:'+33 6 12 34 56 78',status:'Actief',tags:['Tafellinnen','Horeca'],notes:'Grote bestelling tafelkleden Q1. Interesse in Monaco placemats.',lastContact:'2025-04-10',revenue:'€ 18.400'},
+  {id:2,company:'Küchenwelt GmbH',country:'DE',sector:'Groothandel',contact:'Markus Bauer',email:'m.bauer@kuechenwelt.de',phone:'+49 30 9876 543',status:'Actief',tags:['Keukentextiel'],notes:'Werkt met externe agent west-Duitsland. Jaarcontract loopt af juni.',lastContact:'2025-04-02',revenue:'€ 31.200'},
+  {id:3,company:'Casa Tessile Srl',country:'IT',sector:'Interior',contact:'Giulia Ferraro',email:'g.ferraro@casatessile.it',phone:'+39 02 4567 890',status:'Prospect',tags:['Tafellinnen','Transparant'],notes:'Ontmoet op Heimtextil. Follow-up offerte acryltafelkleden.',lastContact:'2025-03-15',revenue:'—'},
+  {id:4,company:'De Tafel BV',country:'NL',sector:'Retail',contact:'Jan van den Berg',email:'j.vdberg@detafel.nl',phone:'+31 20 123 4567',status:'Inactief',tags:['Placemats','Skinnatur'],notes:'Laatste bestelling 8 maanden geleden. Opvolging nodig.',lastContact:'2024-08-20',revenue:'€ 4.900'},
+];
+
+let state = { view:'list', selectedId:null, search:'', filterStatus:'Alle', editData:null, aiMode:'email', aiPrompt:'', aiResult:'', aiLoading:false };
+
+function setState(updates){ Object.assign(state, updates); render(); }
+
+function render(){
+  const app = document.getElementById('app');
+  const headerActions = document.getElementById('header-actions');
+  if(state.view === 'list'){
+    headerActions.innerHTML = `<button class="btn btn-primary" onclick="startAdd()">+ Nieuwe klant</button>`;
+    app.innerHTML = renderList();
+  } else if(state.view === 'detail'){
+    headerActions.innerHTML = `<button class="btn btn-ghost" onclick="setState({view:'list',selectedId:null})">← Klantenlijst</button>`;
+    app.innerHTML = renderDetail();
+  } else if(state.view === 'add'){
+    headerActions.innerHTML = `<button class="btn btn-ghost" onclick="setState({view:'list'})">← Klantenlijst</button>`;
+    app.innerHTML = renderAdd();
+  }
+}
+
+function renderList(){
+  const filtered = clients.filter(c => {
+    const s = state.search.toLowerCase();
+    const matchSearch = !s || c.company.toLowerCase().includes(s) || c.contact.toLowerCase().includes(s) || c.country.toLowerCase().includes(s);
+    const matchStatus = state.filterStatus === 'Alle' || c.status === state.filterStatus;
+    return matchSearch && matchStatus;
+  });
+  const stats = {total:clients.length, actief:clients.filter(c=>c.status==='Actief').length, prospect:clients.filter(c=>c.status==='Prospect').length, inactief:clients.filter(c=>c.status==='Inactief').length};
+  return `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" style="color:#1a1a1a">${stats.total}</div><div class="stat-label">Totaal klanten</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#166534">${stats.actief}</div><div class="stat-label">Actief</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#854d0e">${stats.prospect}</div><div class="stat-label">Prospect</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:#991b1b">${stats.inactief}</div><div class="stat-label">Inactief</div></div>
+    </div>
+    <div class="panel">
+      <div class="search-bar">
+        <input class="search-input" placeholder="Zoek klant, contact, land…" value="${escHtml(state.search)}" oninput="setState({search:this.value})"/>
+        ${['Alle','Actief','Prospect','Inactief'].map(s=>`<button class="btn btn-filter btn-sm ${state.filterStatus===s?'active':''}" onclick="setState({filterStatus:'${s}'})">${s}</button>`).join('')}
+      </div>
+      <div class="client-list">
+        ${filtered.length===0?'<div class="empty">Geen klanten gevonden.</div>':filtered.map(c=>`
+          <div class="client-row" onclick="openDetail(${c.id})">
+            <div class="client-flag">${FLAGS[c.country]||'🌍'}</div>
+            <div class="client-info">
+              <div class="client-name">${escHtml(c.company)}</div>
+              <div class="client-sub">${escHtml(c.contact)} · ${escHtml(c.sector)}</div>
+            </div>
+            <div class="client-right">
+              <span class="status-badge" style="background:${STATUS_STYLE[c.status]?.bg};color:${STATUS_STYLE[c.status]?.color}">${c.status}</span>
+              <span class="revenue">${c.revenue}</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderDetail(){
+  const c = clients.find(x=>x.id===state.selectedId);
+  if(!c) return '';
+  const isEdit = state.editData && state.editData.id === c.id;
+  const d = isEdit ? state.editData : c;
+  return `
+    <div class="detail-layout">
+      <div class="panel" style="padding:26px">
+        <div class="detail-header">
+          <div>
+            <div class="detail-title">${FLAGS[d.country]||'🌍'} ${escHtml(d.company)}</div>
+            <div class="detail-sector">${escHtml(d.sector)}</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            ${isEdit
+              ? `<button class="btn btn-primary btn-sm" onclick="saveEdit()">Opslaan</button><button class="btn btn-ghost btn-sm" onclick="setState({editData:null})">Annuleer</button>`
+              : `<button class="btn btn-ghost btn-sm" onclick="startEdit(${c.id})">✏️ Bewerk</button><button class="btn btn-danger btn-sm" onclick="deleteClient(${c.id})">Verwijder</button>`}
+          </div>
+        </div>
+        ${isEdit ? renderEditForm(d) : renderClientInfo(c)}
+      </div>
+      <div class="panel ai-panel">
+        ${renderAIPanel(c)}
+      </div>
+    </div>`;
+}
+
+function renderClientInfo(c){
+  return `
+    <div class="detail-grid">
+      ${[['Contactpersoon',c.contact],['E-mail',`<a href="mailto:${c.email}" style="color:inherit">${escHtml(c.email)}</a>`],['Telefoon',c.phone],['Omzet',c.revenue],['Laatste contact',c.lastContact],['Status',`<span class="status-badge" style="background:${STATUS_STYLE[c.status]?.bg};color:${STATUS_STYLE[c.status]?.color}">${c.status}</span>`]].map(([l,v])=>`
+        <div><div class="field-label">${l}</div><div class="field-value">${v||'—'}</div></div>`).join('')}
+    </div>
+    <div style="margin-bottom:16px">
+      <div class="field-label">Tags</div>
+      <div style="margin-top:5px">${c.tags.map(t=>`<span class="tag" style="background:${tagColor(t)};color:#333">${t}</span>`).join('')||'—'}</div>
+    </div>
+    <div><div class="field-label">Notities</div><div class="notes-box" style="margin-top:6px">${escHtml(c.notes)||'—'}</div></div>`;
+}
+
+function renderEditForm(d){
+  const countryOptions = Object.entries(FLAGS).map(([k,v])=>`<option value="${k}" ${d.country===k?'selected':''}>${v} ${k}</option>`).join('');
+  const statusOptions = ['Actief','Prospect','Inactief'].map(s=>`<option ${d.status===s?'selected':''}>${s}</option>`).join('');
+  return `
+    <div class="form-grid">
+      ${[['Bedrijf','company'],['Contactpersoon','contact'],['E-mail','email'],['Telefoon','phone'],['Sector','sector'],['Omzet','revenue']].map(([l,k])=>`
+        <div class="form-field"><label class="form-label">${l}</label><input class="form-input" value="${escHtml(d[k]||'')}" oninput="updateEdit('${k}',this.value)"/></div>`).join('')}
+    </div>
+    <div class="form-grid" style="margin-top:0">
+      <div class="form-field"><label class="form-label">Land</label><select class="form-input" onchange="updateEdit('country',this.value)">${countryOptions}</select></div>
+      <div class="form-field"><label class="form-label">Status</label><select class="form-input" onchange="updateEdit('status',this.value)">${statusOptions}</select></div>
+      <div class="form-field"><label class="form-label">Laatste contact</label><input type="date" class="form-input" value="${d.lastContact||''}" oninput="updateEdit('lastContact',this.value)"/></div>
+    </div>
+    <div class="form-field"><label class="form-label">Notities</label><textarea class="form-input" oninput="updateEdit('notes',this.value)">${escHtml(d.notes||'')}</textarea></div>`;
+}
+
+function renderAIPanel(c){
+  const modes = [{key:'email',label:'📧 E-mail'},{key:'samenvatting',label:'📋 Samenvatting'},{key:'analyse',label:'📊 Analyse'}];
+  const desc = {
+    email:`Opvolg-e-mail voor ${c.company}. Geef extra instructies:`,
+    samenvatting:`Samenvatting + actiepunten voor ${c.company}. Optionele context:`,
+    analyse:`Portfolioanalyse van alle ${clients.length} klanten. Optionele context:`
+  };
+  return `
+    <div class="ai-title"><span style="font-size:17px">✦</span> AI Assistent</div>
+    <div class="ai-modes">
+      ${modes.map(m=>`<button class="ai-mode-btn ${state.aiMode===m.key?'active':''}" onclick="setAiMode('${m.key}')">${m.label}</button>`).join('')}
+    </div>
+    <div class="ai-desc">${desc[state.aiMode]}</div>
+    <textarea class="ai-textarea" placeholder="${aiPlaceholder()}" oninput="state.aiPrompt=this.value">${escHtml(state.aiPrompt)}</textarea>
+    <button class="btn btn-primary" onclick="callAI(${c.id})" ${state.aiLoading?'disabled':''} style="opacity:${state.aiLoading?.6:1}">
+      ${state.aiLoading?'<span class="spinner"></span>Bezig…':'✦ Genereer'}
+    </button>
+    ${state.aiResult?`
+      <div class="ai-result">${escHtml(state.aiResult)}
+        <div class="ai-result-footer"><button class="btn btn-ghost btn-sm" onclick="copyAI()">📋 Kopieer</button></div>
+      </div>`:''}`;
+}
+
+function renderAdd(){
+  const d = state.editData || {};
+  const countryOptions = Object.entries(FLAGS).map(([k,v])=>`<option value="${k}" ${(d.country||'BE')===k?'selected':''}>${v} ${k}</option>`).join('');
+  const statusOptions = ['Actief','Prospect','Inactief'].map(s=>`<option ${(d.status||'Prospect')===s?'selected':''}>${s}</option>`).join('');
+  return `
+    <div class="panel add-form" style="padding:28px">
+      <div style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:22px">Nieuwe klant toevoegen</div>
+      <div class="form-grid">
+        ${[['Bedrijfsnaam *','company'],['Contactpersoon','contact'],['E-mail','email'],['Telefoon','phone'],['Sector','sector'],['Omzet','revenue']].map(([l,k])=>`
+          <div class="form-field"><label class="form-label">${l}</label><input class="form-input" value="${escHtml(d[k]||'')}" oninput="updateAdd('${k}',this.value)"/></div>`).join('')}
+      </div>
+      <div class="form-grid">
+        <div class="form-field"><label class="form-label">Land</label><select class="form-input" onchange="updateAdd('country',this.value)">${countryOptions}</select></div>
+        <div class="form-field"><label class="form-label">Status</label><select class="form-input" onchange="updateAdd('status',this.value)">${statusOptions}</select></div>
+        <div class="form-field"><label class="form-label">Laatste contact</label><input type="date" class="form-input" value="${d.lastContact||''}" oninput="updateAdd('lastContact',this.value)"/></div>
+      </div>
+      <div class="form-field"><label class="form-label">Notities</label><textarea class="form-input" oninput="updateAdd('notes',this.value)">${escHtml(d.notes||'')}</textarea></div>
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button class="btn btn-primary" onclick="saveNew()">Klant opslaan</button>
+        <button class="btn btn-ghost" onclick="setState({view:'list'})">Annuleer</button>
+      </div>
+    </div>`;
+}
+
+function aiPlaceholder(){
+  if(state.aiMode==='email') return 'Bijv: herinner aan offerte acryltafelkleden, vermeld Q2-promotie…';
+  if(state.aiMode==='samenvatting') return 'Bijv: focus op uitbreidingskansen…';
+  return 'Bijv: focus op omzetgroei, segmenteer per land…';
+}
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function openDetail(id){ setState({view:'detail',selectedId:id,editData:null,aiResult:'',aiPrompt:''}); }
+function startEdit(id){ const c=clients.find(x=>x.id===id); setState({editData:{...c}}); }
+function updateEdit(k,v){ if(state.editData) { state.editData[k]=v; } }
+function saveEdit(){ if(!state.editData) return; clients=clients.map(c=>c.id===state.editData.id?{...state.editData}:c); setState({selectedId:state.editData.id,editData:null}); }
+function deleteClient(id){ clients=clients.filter(c=>c.id!==id); setState({view:'list',selectedId:null}); }
+function startAdd(){ setState({view:'add',editData:{id:Date.now(),company:'',country:'BE',sector:'',contact:'',email:'',phone:'',status:'Prospect',tags:[],notes:'',lastContact:'',revenue:'—'}}); }
+function updateAdd(k,v){ if(state.editData) state.editData[k]=v; }
+function saveNew(){ if(!state.editData?.company) { alert('Vul minstens een bedrijfsnaam in.'); return; } clients=[{...state.editData},...clients]; setState({view:'detail',selectedId:state.editData.id,editData:null}); }
+function setAiMode(mode){ state.aiMode=mode; state.aiResult=''; state.aiPrompt=''; render(); }
+function copyAI(){ navigator.clipboard?.writeText(state.aiResult); }
+
+async function callAI(clientId){
+  const c = clients.find(x=>x.id===clientId);
+  if(!c) return;
+  state.aiLoading=true; state.aiResult=''; render();
+  const sys = `Je bent een B2B sales assistent voor Finesse, een Belgisch bedrijf in thuistextiel (tafelkleden, placemats, keukentextiel). Schrijf zakelijk en professioneel in het Nederlands.`;
+  let msg = '';
+  if(state.aiMode==='email'){
+    msg=`Schrijf een professionele B2B opvolg-e-mail naar ${c.contact} van ${c.company} (${FLAGS[c.country]||c.country}).\nContext: ${c.notes}\nLaatste contact: ${c.lastContact}\nInstructies: ${state.aiPrompt||'standaard opvolging'}\nSchrijf alleen de e-mailtekst, zonder onderwerpregel.`;
+  } else if(state.aiMode==='samenvatting'){
+    msg=`Vat de klantsituatie samen en geef 2-3 concrete actiepunten voor ${c.company}.\nKlantinfo: sector ${c.sector}, status ${c.status}, tags: ${c.tags.join(', ')}, notities: ${c.notes}, omzet: ${c.revenue}, laatste contact: ${c.lastContact}.\nExtra context: ${state.aiPrompt||'geen'}`;
+  } else {
+    const overzicht=clients.map(x=>`${x.company} (${x.status}, ${x.revenue})`).join('; ');
+    msg=`Portfolioanalyse van Finesse's ${clients.length} klanten. Geef 3 strategische aanbevelingen.\nKlanten: ${overzicht}\nExtra context: ${state.aiPrompt||'geen'}`;
+  }
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[{role:'user',content:msg}]})});
+    const data = await res.json();
+    state.aiResult = data.content?.map(b=>b.text||'').join('') || 'Geen resultaat.';
+  } catch(e){ state.aiResult='Fout bij AI-verzoek. Probeer opnieuw.'; }
+  state.aiLoading=false; render();
+  setTimeout(()=>document.querySelector('.ai-result')?.scrollIntoView({behavior:'smooth'}),100);
+}
+
+render();
+</script>
+</body>
+</html>
